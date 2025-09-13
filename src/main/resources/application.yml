@@ -1,0 +1,66 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/authdb
+    username: user
+    password: pass
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  kafka:
+    bootstrap-servers: localhost:9093
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      retries: 3
+      acks: all
+      properties:
+        linger.ms: 5
+
+app:
+  jwt:
+    secret: "3RXoJMXUOH4RGVKhIUwJwoqkYv3mn9UQ4ZMoYP+qMvk="
+    expiration-seconds: 10800 # 3 hours
+  kafka:
+    user-topic: "user-events"
+
+logging:
+  level:
+    com.insta.auth_service: INFO
+    org.springframework.security: WARN
+    org.springframework.security.web.FilterChainProxy: INFO
+    org.hibernate.SQL: DEBUG
+    web: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+  datasource:
+    url: jdbc:postgresql://postgres:5432/authdb
+    username: user
+    password: pass
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  kafka:
+    bootstrap-servers: kafka:9092
